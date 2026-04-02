@@ -1,16 +1,54 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <!-- Critical for Mobile: Sets the zoom level -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Email Verification</title>
     <style>
         * { box-sizing: border-box; }
-        body { font-family: sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 20px; margin: 0; }
-        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
-        h2 { color: #1a73e8; }
-        input { width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid #dadce0; border-radius: 8px; font-size: 16px; }
-        button { width: 100%; padding: 15px; background-color: #1a73e8; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        #status { margin-top: 20px; font-size: 14px; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            padding: 20px;
+            margin: 0;
+        }
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 400px; /* Limits width on Desktop, full width on Mobile */
+            text-align: center; 
+        }
+        h2 { color: #1a73e8; margin-bottom: 10px; }
+        p { color: #5f6368; font-size: 14px; margin-bottom: 25px; }
+        
+        input { 
+            width: 100%; 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            border: 1px solid #dadce0; 
+            border-radius: 8px; 
+            font-size: 16px; /* Prevents auto-zoom on iPhone */
+        }
+        
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            background-color: #1a73e8; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background 0.3s;
+        }
+        button:active { background-color: #174ea6; } /* Feedback when tapped */
+
+        #status { margin-top: 20px; font-weight: 500; font-size: 14px; }
         #step2 { display: none; }
     </style>
 </head>
@@ -18,32 +56,39 @@
 
 <div class="card">
     <h2>Verify Email</h2>
-    <p>Please confirm your email address.</p>
+    <p>Please enter your email to receive a confirmation code.</p>
     
+    <!-- STEP 1: Email Input -->
     <div id="step1">
-        <input type="email" id="email" placeholder="Enter your email" required>
-        <button onclick="sendCode()">Get Verification Code</button>
+        <input type="email" id="email" placeholder="name@example.com" required>
+        <button onclick="sendCode()">Get Code</button>
     </div>
 
+    <!-- STEP 2: Code Input -->
     <div id="step2">
-        <input type="number" id="codeInput" placeholder="Enter 6-digit code">
-        <button onclick="verifyCode()">Confirm Verification</button>
+        <input type="number" id="codeInput" placeholder="000000" pattern="\d*">
+        <button onclick="verifyCode()">Confirm Code</button>
     </div>
 
     <div id="status"></div>
 </div>
 
 <script>
-    // PASTE YOUR ACTUAL GOOGLE SCRIPT URL BELOW
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDhmPAJPTTGh12zcHl2iWs-6IJOsgzZ_C-xsaaUqicifBNTV55U99sEiX4x-5Gpu4jYg/exec";
     let userEmail = "";
 
     function sendCode() {
         userEmail = document.getElementById('email').value;
         const status = document.getElementById('status');
-        if(!userEmail.includes('@')) { alert("Valid email required"); return; }
+        
+        if(!userEmail.includes('@')) {
+            alert("Please enter a valid email");
+            return;
+        }
 
         status.innerText = "Sending code...";
+        status.style.color = "blue";
+
         fetch(SCRIPT_URL, {
             method: "POST",
             mode: "no-cors",
@@ -51,20 +96,24 @@
         }).then(() => {
             document.getElementById('step1').style.display = "none";
             document.getElementById('step2').style.display = "block";
-            status.innerText = "Check your inbox!";
+            status.innerText = "Check your inbox for the code!";
+            status.style.color = "green";
+        }).catch(err => {
+            status.innerText = "Error sending. Try again.";
         });
     }
 
     function verifyCode() {
         const code = document.getElementById('codeInput').value;
         const status = document.getElementById('status');
-        status.innerText = "Checking...";
+        status.innerText = "Verifying...";
 
+        // Calling doGet for easier mobile response handling
         fetch(`${SCRIPT_URL}?action=checkCode&email=${userEmail}&code=${code}`)
             .then(res => res.json())
             .then(data => {
                 if(data.status === "success") {
-                    status.innerText = "✅ VERIFICATION SUCCESSFUL!";
+                    status.innerText = "✅ VERIFFICATION  IS SUCCESSFULL YOUR GENDER IS  GAY.";
                     status.style.color = "green";
                 } else {
                     status.innerText = "❌ Incorrect code. Try again.";
@@ -73,5 +122,6 @@
             });
     }
 </script>
+
 </body>
 </html>
