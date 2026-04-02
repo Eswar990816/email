@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        h2 { color: #1a73e8; }
+        input { width: 100%; padding: 15px; margin-bottom: 15px; border: 1px solid #dadce0; border-radius: 8px; font-size: 16px; }
+        button { width: 100%; padding: 15px; background-color: #1a73e8; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        #status { margin-top: 20px; font-size: 14px; }
+        #step2 { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Verify Email</h2>
+    <p>Please confirm your email address.</p>
+    
+    <div id="step1">
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <button onclick="sendCode()">Get Verification Code</button>
+    </div>
+
+    <div id="step2">
+        <input type="number" id="codeInput" placeholder="Enter 6-digit code">
+        <button onclick="verifyCode()">Confirm Verification</button>
+    </div>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    // PASTE YOUR ACTUAL GOOGLE SCRIPT URL BELOW
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDhmPAJPTTGh12zcHl2iWs-6IJOsgzZ_C-xsaaUqicifBNTV55U99sEiX4x-5Gpu4jYg/exec";
+    let userEmail = "";
+
+    function sendCode() {
+        userEmail = document.getElementById('email').value;
+        const status = document.getElementById('status');
+        if(!userEmail.includes('@')) { alert("Valid email required"); return; }
+
+        status.innerText = "Sending code...";
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({ action: "sendVerification", email: userEmail })
+        }).then(() => {
+            document.getElementById('step1').style.display = "none";
+            document.getElementById('step2').style.display = "block";
+            status.innerText = "Check your inbox!";
+        });
+    }
+
+    function verifyCode() {
+        const code = document.getElementById('codeInput').value;
+        const status = document.getElementById('status');
+        status.innerText = "Checking...";
+
+        fetch(`${SCRIPT_URL}?action=checkCode&email=${userEmail}&code=${code}`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === "success") {
+                    status.innerText = "✅ VERIFICATION SUCCESSFUL!";
+                    status.style.color = "green";
+                } else {
+                    status.innerText = "❌ Incorrect code. Try again.";
+                    status.style.color = "red";
+                }
+            });
+    }
+</script>
+</body>
+</html>
